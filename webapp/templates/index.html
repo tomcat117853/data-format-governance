@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数据格式治理系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .section {
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-size: 1.5em;
+            color: #333;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 1.1em;
+            color: #555;
+            margin-bottom: 8px;
+        }
+
+        .input-group input[type="file"] {
+            width: 100%;
+            padding: 15px;
+            border: 2px dashed #667eea;
+            border-radius: 10px;
+            font-size: 1em;
+            cursor: pointer;
+            background: #f8f9ff;
+            transition: all 0.3s ease;
+        }
+
+        .input-group input[type="file"]:hover {
+            background: #f0f2ff;
+            border-color: #764ba2;
+        }
+
+        .input-group textarea {
+            width: 100%;
+            min-height: 200px;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 1em;
+            font-family: inherit;
+            resize: vertical;
+        }
+
+        .input-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 10px rgba(102, 126, 234, 0.3);
+        }
+
+        .test-files {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .test-file-card {
+            background: #f8f9ff;
+            border: 2px solid #e0e4ff;
+            border-radius: 10px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .test-file-card:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+        }
+
+        .test-file-card.selected {
+            background: #e8ecff;
+            border-color: #667eea;
+        }
+
+        .test-file-card h4 {
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .test-file-card p {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            color: white;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            margin: 5px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+            box-shadow: 0 10px 20px rgba(108, 117, 125, 0.4);
+        }
+
+        .result-section {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9ff;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .result-section.show {
+            display: block;
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .result-content {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            max-height: 400px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.95em;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            border: 1px solid #ddd;
+        }
+
+        .status {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .status.show {
+            display: block;
+        }
+
+        .status.loading {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            color: #856404;
+        }
+
+        .status.success {
+            background: #d4edda;
+            border: 2px solid #28a745;
+            color: #155724;
+        }
+
+        .status.error {
+            background: #f8d7da;
+            border: 2px solid #dc3545;
+            color: #721c24;
+        }
+
+        .tabs {
+            display: flex;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #e0e4ff;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+            color: #666;
+        }
+
+        .tab:hover {
+            color: #667eea;
+        }
+
+        .tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .alert-info {
+            background: #d1ecf1;
+            border: 1px solid #bee5eb;
+            color: #0c5460;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .alert-info h4 {
+            margin-bottom: 10px;
+        }
+
+        .alert-info ul {
+            margin-left: 20px;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .footer {
+            background: #f8f9fa;
+            padding: 20px;
+            text-align: center;
+            color: #666;
+        }
+
+        .upload-section {
+            margin-top: 20px;
+            padding: 20px;
+            background: #f8f9ff;
+            border-radius: 10px;
+            border: 2px dashed #667eea;
+        }
+
+        .upload-section h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .upload-section p {
+            color: #666;
+            margin-bottom: 15px;
+        }
+
+        #fileUpload {
+            margin: 10px 0;
+        }
+
+        #uploadStatus {
+            margin-top: 10px;
+            font-size: 0.9em;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 数据格式治理系统</h1>
+            <p>多阶段流水线架构 - 简单易用的Web界面</p>
+        </div>
+
+        <div class="content">
+            <div class="alert-info">
+                <h4>💡 使用说明</h4>
+                <ul>
+                    <li>方式一：从左侧选择测试文件，系统将自动加载预设的测试数据</li>
+                    <li>方式二：点击"选择文件"按钮上传本地文件进行测试</li>
+                    <li>方式三：在下方文本框中直接输入或粘贴要处理的内容</li>
+                    <li>点击"提交处理"按钮，系统将处理数据并显示结果</li>
+                </ul>
+            </div>
+
+            <div class="status" id="status">
+                <span id="statusText"></span>
+            </div>
+
+            <div class="section">
+                <h2 class="section-title">📁 选择测试文件</h2>
+                <div class="test-files">
+                    <div class="test-file-card" onclick="selectFile('conversation')">
+                        <h4>🗣️ 对话数据</h4>
+                        <p>标准问答对话数据</p>
+                    </div>
+                    <div class="test-file-card" onclick="selectFile('complex')">
+                        <h4>🔧 复杂数据</h4>
+                        <p>代码块、表格、PII信息混合</p>
+                    </div>
+                    <div class="test-file-card" onclick="selectFile('multilang')">
+                        <h4>🌐 多语言数据</h4>
+                        <p>中英文混合内容</p>
+                    </div>
+                    <div class="test-file-card" onclick="selectFile('sample')">
+                        <h4>📝 示例数据</h4>
+                        <p>简单混合测试数据</p>
+                    </div>
+                </div>
+                <p style="margin-top: 10px; color: #888; font-size: 0.9em;">* 点击卡片选择预设测试文件</p>
+            </div>
+
+            <div class="section">
+                <h2 class="section-title">📤 上传本地文件</h2>
+                <div class="upload-section">
+                    <h3>上传文件进行测试</h3>
+                    <p>支持 .txt、.pdf、.jpg、.jpeg、.png 等格式</p>
+                    <input type="file" id="fileUpload" accept=".txt,.pdf,.jpg,.jpeg,.png" onchange="handleFileUpload()">
+                    <div id="uploadStatus"></div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2 class="section-title">✏️ 或输入自定义内容</h2>
+                <div class="input-group">
+                    <label for="customText">在此输入要处理的内容：</label>
+                    <textarea id="customText" placeholder="请输入文本内容..."></textarea>
+                </div>
+            </div>
+
+            <div style="text-align: center; margin-top: 30px;">
+                <button class="btn" onclick="submitText()">🚀 提交处理</button>
+                <button class="btn btn-secondary" onclick="clearAll()">🗑️ 清空</button>
+            </div>
+
+            <div class="result-section" id="resultSection">
+                <div class="result-header">
+                    <h2 class="section-title" style="margin: 0; border: none;">📋 处理结果</h2>
+                    <button class="btn" style="padding: 10px 20px; font-size: 1em;" onclick="copyResult()">📋 复制结果</button>
+                </div>
+                <div class="tabs">
+                    <div class="tab active" onclick="switchTab('output')">处理后数据</div>
+                    <div class="tab" onclick="switchTab('pii')">PII检测</div>
+                    <div class="tab" onclick="switchTab('quality')">质量分析</div>
+                </div>
+                <div class="tab-content active" id="tab-output">
+                    <div class="result-content" id="resultContent"></div>
+                </div>
+                <div class="tab-content" id="tab-pii">
+                    <div class="result-content" id="piiContent"></div>
+                </div>
+                <div class="tab-content" id="tab-quality">
+                    <div class="result-content" id="qualityContent"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>数据格式治理系统 v0.1.0 | 基于多阶段流水线架构</p>
+        </div>
+    </div>
+
+    <script>
+        let selectedFile = null;
+        let currentResult = null;
+        let uploadedFile = null;
+
+        function selectFile(type) {
+            selectedFile = type;
+            document.querySelectorAll('.test-file-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            event.currentTarget.classList.add('selected');
+
+            const fileNames = {
+                'conversation': 'test_conversation.txt',
+                'complex': 'test_complex.txt',
+                'multilang': 'test_multilang.txt',
+                'sample': 'sample.txt'
+            };
+
+            document.getElementById('customText').value = `正在加载: ${fileNames[type]}...`;
+
+            fetch(`/load_test_file?filename=${fileNames[type]}`)
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('customText').value = data.content;
+                    uploadedFile = null;
+                })
+                .catch(error => {
+                    document.getElementById('customText').value = '加载失败，请手动输入内容';
+                });
+        }
+
+        function handleFileUpload() {
+            const fileInput = document.getElementById('fileUpload');
+            const file = fileInput.files[0];
+            if (file) {
+                document.getElementById('uploadStatus').textContent = `已选择文件: ${file.name}`;
+                uploadedFile = file;
+                selectedFile = null;
+                document.querySelectorAll('.test-file-card').forEach(card => {
+                    card.classList.remove('selected');
+                });
+                document.getElementById('customText').value = `已上传文件: ${file.name}\n文件大小: ${(file.size / 1024).toFixed(2)} KB`;
+            }
+        }
+
+        function submitText() {
+            if (uploadedFile) {
+                // 处理上传的文件
+                uploadAndProcessFile();
+            } else {
+                // 处理文本内容
+                processText();
+            }
+        }
+
+        function uploadAndProcessFile() {
+            const file = uploadedFile;
+            if (!file) {
+                showStatus('请选择要上传的文件！', 'error');
+                return;
+            }
+
+            showStatus('正在上传和处理文件，请稍候...', 'loading');
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            fetch('/process_file', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    currentResult = data;
+                    displayResult(data);
+                    showStatus('文件处理成功！', 'success');
+                } else {
+                    showStatus('处理失败: ' + data.error, 'error');
+                }
+            })
+            .catch(error => {
+                showStatus('请求失败: ' + error.message, 'error');
+            });
+        }
+
+        function processText() {
+            const text = document.getElementById('customText').value.trim();
+
+            if (!text) {
+                showStatus('请输入要处理的内容！', 'error');
+                return;
+            }
+
+            showStatus('正在处理，请稍候...', 'loading');
+
+            fetch('/process', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ text: text })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    currentResult = data;
+                    displayResult(data);
+                    showStatus('处理成功！', 'success');
+                } else {
+                    showStatus('处理失败: ' + data.error, 'error');
+                }
+            })
+            .catch(error => {
+                showStatus('请求失败: ' + error.message, 'error');
+            });
+        }
+
+        function displayResult(data) {
+            document.getElementById('resultSection').classList.add('show');
+
+            const formattedJson = JSON.stringify(data.result, null, 2);
+            document.getElementById('resultContent').textContent = formattedJson;
+
+            if (data.pii_detected && Object.keys(data.pii_detected).length > 0) {
+                document.getElementById('piiContent').textContent = JSON.stringify(data.pii_detected, null, 2);
+            } else {
+                document.getElementById('piiContent').textContent = '未检测到PII信息 ✓';
+            }
+
+            const qualityInfo = data.quality_info || {};
+            document.getElementById('qualityContent').textContent = JSON.stringify(qualityInfo, null, 2);
+
+            switchTab('output');
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+
+            document.querySelector(`.tab[onclick="switchTab('${tabName}')"]`).classList.add('active');
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+        }
+
+        function copyResult() {
+            if (currentResult) {
+                const text = JSON.stringify(currentResult.result, null, 2);
+                navigator.clipboard.writeText(text).then(() => {
+                    showStatus('结果已复制到剪贴板！', 'success');
+                }).catch(err => {
+                    showStatus('复制失败', 'error');
+                });
+            }
+        }
+
+        function clearAll() {
+            document.getElementById('customText').value = '';
+            document.getElementById('resultSection').classList.remove('show');
+            document.querySelectorAll('.test-file-card').forEach(card => card.classList.remove('selected'));
+            document.getElementById('fileUpload').value = '';
+            document.getElementById('uploadStatus').textContent = '';
+            selectedFile = null;
+            currentResult = null;
+            uploadedFile = null;
+            hideStatus();
+        }
+
+        function showStatus(message, type) {
+            const status = document.getElementById('status');
+            const statusText = document.getElementById('statusText');
+
+            status.className = 'status show ' + type;
+
+            if (type === 'loading') {
+                statusText.innerHTML = '<span class="loading-spinner"></span>' + message;
+            } else {
+                statusText.textContent = message;
+            }
+        }
+
+        function hideStatus() {
+            document.getElementById('status').classList.remove('show');
+        }
+    </script>
+</body>
+</html>

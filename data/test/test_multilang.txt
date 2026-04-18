@@ -1,0 +1,81 @@
+# 测试场景7：中文长文本处理
+
+## 用户场景
+长篇中文文章，需要进行段落重组和清洗。
+
+## 内容
+
+随着人工智能技术的快速发展，大语言模型在各个领域的应用越来越广泛。从自然语言处理到代码生成，从文本摘要到智能问答，大语言模型展现出了强大的能力。
+
+深度学习技术的突破使得训练更大规模的语言模型成为可能。GPT、BERT、T5等模型的出现，将自然语言处理的效果提升到了一个新的高度。这些模型通过在大规模文本数据上进行预训练，学习到了丰富的语言知识和世界知识。
+
+在应用层面，大语言模型已经被广泛用于各种场景。在智能客服领域，它们可以理解用户的问题并提供准确的答案；在内容创作领域，它们可以帮助作者生成文章、撰写报告；在代码开发领域，它们可以协助程序员编写和调试代码。
+
+然而，大语言模型的发展也面临着一些挑战。首先是训练成本高昂，需要大量的计算资源和数据支持。其次是模型的可解释性较差，很难理解模型做出决策的原因。此外，模型可能会产生有害或偏见的内容，需要谨慎使用。
+
+未来的发展方向包括：提高模型的效率，使其能够在资源受限的设备上运行；增强模型的可解释性和可控性；减少模型的偏见和有害输出；探索新的模型架构和训练方法。
+
+---
+
+# 测试场景8：英文文本处理
+
+## User Scenario
+English text processing test for multilingual support.
+
+## Content
+
+Natural language processing (NLP) is a branch of artificial intelligence that focuses on the interaction between computers and humans through natural language. The ultimate goal of NLP is to enable computers to understand, interpret, and generate human language in a valuable way.
+
+Recent advances in deep learning have revolutionized the field of NLP. Models like BERT, GPT, and their variants have achieved state-of-the-art results on various NLP tasks, including sentiment analysis, named entity recognition, machine translation, and question answering.
+
+The Transformer architecture, introduced in 2017, has become the foundation for modern NLP models. Its attention mechanism allows models to process sequences in parallel and capture long-range dependencies in text effectively.
+
+Transfer learning, where pre-trained language models are fine-tuned on specific tasks, has become the dominant paradigm in NLP. This approach significantly reduces the amount of labeled data needed for training and enables rapid prototyping for new applications.
+
+Key applications of NLP include:
+- Machine translation (Google Translate, DeepL)
+- Sentiment analysis (social media monitoring, customer feedback)
+- Chatbots and virtual assistants
+- Text summarization
+- Information extraction
+- Code generation and completion
+
+Challenges in NLP include:
+- Handling ambiguous and context-dependent language
+- Dealing with out-of-vocabulary words
+- Reducing bias in language models
+- Ensuring privacy and security in NLP applications
+- Processing low-resource languages
+
+---
+
+# 测试场景9：混合语言内容
+
+## 用户场景
+中英文混合的文档，需要正确处理不同语言。
+
+## 内容
+
+在Software Development领域，Agile Methodology已经成为主流的开发方法论。Scrum和Kanban是最常用的两种敏捷实践。
+
+技术团队的常见配置：
+- Product Owner：负责需求管理和优先级排序
+- Scrum Master：负责流程优化和团队协调
+- Development Team：负责具体的开发和测试工作
+
+使用CI/CD Pipeline可以实现自动化部署：
+1. 代码提交（Code Commit）
+2. 自动构建（Build）
+3. 自动测试（Test）
+4. 部署到Staging环境
+5. 部署到Production环境
+
+团队使用Docker进行容器化，使用Kubernetes进行编排，大大提高了部署的效率和可靠性。
+
+常见的Performance Metrics包括：
+- Lead Time：从需求提出到上线的时间
+- Deployment Frequency：部署频率
+- MTTR：平均恢复时间
+- Change Failure Rate：变更失败率
+
+通过监控这些Metrics，团队可以持续改进开发流程。

@@ -1,0 +1,38 @@
+groups:
+- name: data-format-governance-alerts
+  rules:
+  - alert: HighCPUUsage
+    expr: 100 - (avg by(instance) (irate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 80
+    for: 5m
+    labels:
+      severity: warning
+    annotations:
+      summary: "High CPU usage detected"
+      description: "CPU usage is above 80% for 5 minutes"
+
+  - alert: HighMemoryUsage
+    expr: (node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes) / node_memory_MemTotal_bytes * 100 > 80
+    for: 5m
+    labels:
+      severity: warning
+    annotations:
+      summary: "High memory usage detected"
+      description: "Memory usage is above 80% for 5 minutes"
+
+  - alert: PipelineProcessingError
+    expr: rate(pipeline_processing_errors_total[5m]) > 0
+    for: 1m
+    labels:
+      severity: critical
+    annotations:
+      summary: "Pipeline processing error detected"
+      description: "Error occurred during pipeline processing"
+
+  - alert: HighProcessingTime
+    expr: pipeline_processing_time_seconds > 60
+    for: 5m
+    labels:
+      severity: warning
+    annotations:
+      summary: "High processing time detected"
+      description: "Processing time is above 60 seconds for 5 minutes"
