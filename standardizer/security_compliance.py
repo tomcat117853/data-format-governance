@@ -1,3 +1,12 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+安全合规模块
+
+负责数据安全和合规性检查，包括PII检测、敏感信息脱敏、审计日志等功能，
+确保数据处理符合安全合规要求。
+"""
+
 import re
 import json
 import os
@@ -7,6 +16,17 @@ from datetime import datetime
 from typing import Dict, List, Any
 
 class SecurityCompliance:
+    """
+    安全合规类
+    
+    负责数据安全和合规性管理，包括：
+    1. PII（个人身份信息）检测
+    2. 敏感信息脱敏
+    3. 审计日志记录
+    4. 合规性检查
+    5. 合规性报告生成
+    """
+    
     def __init__(self, audit_dir='logs/audit'):
         """
         初始化安全合规模块

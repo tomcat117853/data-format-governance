@@ -1,3 +1,12 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+多语言处理器模块
+
+负责处理多语言文本，支持编码检测、语言识别、文本标准化等功能，
+支持中日韩与拉丁字母混排的处理。
+"""
+
 import chardet
 import langdetect
 from langdetect import detect, LangDetectException
@@ -5,6 +14,18 @@ import unicodedata
 from typing import Dict, Tuple, List
 
 class MultilangProcessor:
+    """
+    多语言处理器类
+    
+    负责处理多语言文本，包括：
+    1. 编码检测和处理
+    2. 语言识别
+    3. 文本标准化
+    4. 混合语言检测
+    5. 字符类型识别（CJK、拉丁字符）
+    6. 文件读写（自动处理编码）
+    """
+    
     def __init__(self):
         """
         初始化多语言处理器

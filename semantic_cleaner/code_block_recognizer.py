@@ -1,10 +1,32 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+代码块识别器模块
+
+负责识别文本中的代码块，支持多种编程语言的检测和格式化，
+基于缩进模式、关键字和注释风格进行代码块识别。
+"""
+
 import re
 from typing import List, Dict, Tuple
 
 class CodeBlockRecognizer:
+    """
+    代码块识别器类
+    
+    负责识别文本中的代码块，包括：
+    1. 代码围栏识别（```）
+    2. 无围栏代码块识别（基于缩进和语法特征）
+    3. 代码语言检测
+    4. 代码块格式化
+    5. 代码块提取和插入
+    """
+    
     def __init__(self):
         """
         初始化代码块识别器
+        
+        定义各编程语言的识别模式，包括关键字、注释风格、缩进和引号
         """
         self.language_patterns = {
             'python': {
@@ -73,11 +95,20 @@ class CodeBlockRecognizer:
         """
         识别文本中的代码块
         
+        支持两种代码块格式：
+        1. 代码围栏（```）
+        2. 无围栏代码块（基于缩进和语法特征）
+        
         Args:
             text: 输入文本
             
         Returns:
-            代码块列表
+            代码块列表，每个代码块包含：
+            - start_line: 起始行号
+            - end_line: 结束行号
+            - content: 代码内容
+            - language: 检测到的语言
+            - confidence: 语言检测置信度
         """
         code_blocks = []
         lines = text.split('\n')
@@ -182,6 +213,11 @@ class CodeBlockRecognizer:
         """
         检测代码语言
         
+        基于以下特征检测语言：
+        1. 关键字匹配
+        2. 注释风格匹配
+        3. 缩进模式匹配
+        
         Args:
             code: 代码内容
             
@@ -271,6 +307,8 @@ class CodeBlockRecognizer:
     def format_code_block(self, code: str, language: str) -> str:
         """
         格式化代码块
+        
+        使用代码围栏包装代码块
         
         Args:
             code: 代码内容

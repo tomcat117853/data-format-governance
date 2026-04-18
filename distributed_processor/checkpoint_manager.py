@@ -1,3 +1,12 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+检查点管理器模块
+
+负责任务管理和断点续传，
+支持任务状态跟踪、检查点创建和恢复。
+"""
+
 import json
 import os
 import time
@@ -6,6 +15,16 @@ from datetime import datetime
 from typing import Dict, List, Any
 
 class CheckpointManager:
+    """
+    检查点管理器类
+    
+    负责任务管理和断点续传，包括：
+    1. 任务创建和状态管理
+    2. 检查点创建和恢复
+    3. 失败文件重试
+    4. 任务统计和清理
+    """
+    
     def __init__(self, checkpoint_dir='data/checkpoints'):
         """
         初始化检查点管理器
@@ -15,8 +34,8 @@ class CheckpointManager:
         """
         self.checkpoint_dir = checkpoint_dir
         os.makedirs(self.checkpoint_dir, exist_ok=True)
-        self.tasks = {}
-        self.load_tasks()
+        self.tasks = {}  # 内存中的任务字典
+        self.load_tasks()  # 加载已有的任务
 
     def create_task(self, task_type: str, input_files: List[str], output_dir: str) -> str:
         """
@@ -30,23 +49,23 @@ class CheckpointManager:
         Returns:
             任务ID
         """
-        task_id = str(uuid.uuid4())
+        task_id = str(uuid.uuid4())  # 生成唯一任务ID
         task = {
             'task_id': task_id,
             'task_type': task_type,
             'input_files': input_files,
             'output_dir': output_dir,
-            'status': 'pending',
+            'status': 'pending',  # 初始状态为待处理
             'created_at': datetime.now().isoformat(),
             'updated_at': datetime.now().isoformat(),
-            'progress': 0,
-            'completed_files': [],
-            'failed_files': [],
-            'checkpoints': []
+            'progress': 0,  # 初始进度为0
+            'completed_files': [],  # 已完成的文件列表
+            'failed_files': [],  # 失败的文件列表
+            'checkpoints': []  # 检查点列表
         }
         
         self.tasks[task_id] = task
-        self.save_task(task_id)
+        self.save_task(task_id)  # 保存任务
         return task_id
 
     def start_task(self, task_id: str):
@@ -57,9 +76,9 @@ class CheckpointManager:
             task_id: 任务ID
         """
         if task_id in self.tasks:
-            self.tasks[task_id]['status'] = 'running'
+            self.tasks[task_id]['status'] = 'running'  # 更新状态为运行中
             self.tasks[task_id]['updated_at'] = datetime.now().isoformat()
-            self.save_task(task_id)
+            self.save_task(task_id)  # 保存任务状态
 
     def update_progress(self, task_id: str, progress: float, completed_file: str = None):
         """
@@ -71,15 +90,17 @@ class CheckpointManager:
             completed_file: 已完成的文件
         """
         if task_id in self.tasks:
+            # 更新进度，确保在0-100之间
             self.tasks[task_id]['progress'] = min(100, max(0, progress))
             self.tasks[task_id]['updated_at'] = datetime.now().isoformat()
             
+            # 添加已完成的文件
             if completed_file and completed_file not in self.tasks[task_id]['completed_files']:
                 self.tasks[task_id]['completed_files'].append(completed_file)
             
             # 创建检查点
             self.create_checkpoint(task_id)
-            self.save_task(task_id)
+            self.save_task(task_id)  # 保存任务状态
 
     def mark_file_failed(self, task_id: str, failed_file: str, error: str):
         """
@@ -91,14 +112,14 @@ class CheckpointManager:
             error: 错误信息
         """
         if task_id in self.tasks:
-            if failed_file not in self.tasks[task_id]['failed_files']:
+            if failed_file not in [f['file'] for f in self.tasks[task_id]['failed_files']]:
                 self.tasks[task_id]['failed_files'].append({
                     'file': failed_file,
                     'error': error,
                     'timestamp': datetime.now().isoformat()
                 })
             self.tasks[task_id]['updated_at'] = datetime.now().isoformat()
-            self.save_task(task_id)
+            self.save_task(task_id)  # 保存任务状态
 
     def complete_task(self, task_id: str):
         """
@@ -108,10 +129,10 @@ class CheckpointManager:
             task_id: 任务ID
         """
         if task_id in self.tasks:
-            self.tasks[task_id]['status'] = 'completed'
-            self.tasks[task_id]['progress'] = 100
+            self.tasks[task_id]['status'] = 'completed'  # 更新状态为已完成
+            self.tasks[task_id]['progress'] = 100  # 设置进度为100%
             self.tasks[task_id]['updated_at'] = datetime.now().isoformat()
-            self.save_task(task_id)
+            self.save_task(task_id)  # 保存任务状态
 
     def fail_task(self, task_id: str, error: str):
         """
@@ -122,10 +143,10 @@ class CheckpointManager:
             error: 错误信息
         """
         if task_id in self.tasks:
-            self.tasks[task_id]['status'] = 'failed'
+            self.tasks[task_id]['status'] = 'failed'  # 更新状态为失败
             self.tasks[task_id]['error'] = error
             self.tasks[task_id]['updated_at'] = datetime.now().isoformat()
-            self.save_task(task_id)
+            self.save_task(task_id)  # 保存任务状态
 
     def create_checkpoint(self, task_id: str):
         """
@@ -205,9 +226,9 @@ class CheckpointManager:
         remaining_files = list(all_files - completed_files)
         
         # 更新任务状态
-        self.tasks[task_id]['status'] = 'resumed'
+        self.tasks[task_id]['status'] = 'resumed'  # 更新状态为已恢复
         self.tasks[task_id]['updated_at'] = datetime.now().isoformat()
-        self.save_task(task_id)
+        self.save_task(task_id)  # 保存任务状态
         
         return remaining_files
 
@@ -224,13 +245,14 @@ class CheckpointManager:
         if task_id not in self.tasks:
             return []
         
+        # 提取失败的文件路径
         failed_files = [f['file'] for f in self.tasks[task_id]['failed_files']]
         
         # 清除失败记录，准备重试
         self.tasks[task_id]['failed_files'] = []
-        self.tasks[task_id]['status'] = 'retrying'
+        self.tasks[task_id]['status'] = 'retrying'  # 更新状态为重试中
         self.tasks[task_id]['updated_at'] = datetime.now().isoformat()
-        self.save_task(task_id)
+        self.save_task(task_id)  # 保存任务状态
         
         return failed_files
 

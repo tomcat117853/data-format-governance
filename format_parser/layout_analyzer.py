@@ -1,10 +1,31 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+版面分析器模块
+
+负责分析PDF页面的版面布局，
+支持页面区域分割、阅读顺序恢复等功能。
+"""
+
 import os
 import json
 from typing import List, Dict, Any
 
 class LayoutAnalyzer:
+    """
+    版面分析器类
+    
+    负责PDF页面的版面分析，包括：
+    1. 页面区域分割（文本、表格、图片、公式、页眉页脚）
+    2. 阅读顺序恢复
+    3. 多栏布局检测
+    4. 区域过滤和排序
+    """
+    
     def __init__(self):
-        """初始化版面分析器"""
+        """
+        初始化版面分析器
+        """
         pass
 
     def analyze_layout(self, pdf_path, page_num=0):
@@ -28,6 +49,7 @@ class LayoutAnalyzer:
             }
             return layout_result
         except Exception as e:
+            # 处理错误
             print(f"版面分析出错: {e}")
             return {
                 'page': page_num,
@@ -136,6 +158,8 @@ class LayoutAnalyzer:
         """
         按位置排序区域
         
+        先按y坐标排序（从上到下），然后按x坐标排序（从左到右）
+        
         Args:
             regions: 区域列表
             
@@ -158,6 +182,7 @@ class LayoutAnalyzer:
                 json.dump(layout_result, f, ensure_ascii=False, indent=2)
             print(f"版面分析结果已保存到: {output_path}")
         except Exception as e:
+            # 处理错误
             print(f"保存版面分析结果出错: {e}")
 
     def load_layout_result(self, input_path):
@@ -174,6 +199,7 @@ class LayoutAnalyzer:
             with open(input_path, 'r', encoding='utf-8') as f:
                 return json.load(f)
         except Exception as e:
+            # 处理错误
             print(f"加载版面分析结果出错: {e}")
             return None
 
@@ -206,6 +232,7 @@ class LayoutAnalyzer:
             
             return visualization
         except Exception as e:
+            # 处理错误
             print(f"可视化版面布局出错: {e}")
             return ""
 
@@ -220,7 +247,9 @@ class LayoutAnalyzer:
         Returns:
             提取的文本
         """
+        # 过滤指定类型的区域
         text_regions = self.filter_regions_by_type(layout_result['regions'], region_type)
+        # 合并文本内容
         text = '\n'.join([region['content'] for region in text_regions])
         return text
 

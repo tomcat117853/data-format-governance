@@ -1,11 +1,32 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+特殊元素解析器模块
+
+负责识别和处理文本中的特殊元素，
+支持数学公式、化学结构、流程图等专业内容的解析。
+"""
+
 import re
 import os
 from typing import Dict, List, Any, Tuple
 
 class SpecialElementParser:
+    """
+    特殊元素解析器类
+    
+    负责识别和处理文本中的特殊元素，包括：
+    1. 数学公式（LaTeX、MathJax格式）
+    2. 化学结构（SMILES、InChI、化学分子式）
+    3. 流程图（Mermaid、Graphviz、PlantUML）
+    4. 特殊元素的提取和恢复
+    """
+    
     def __init__(self):
         """
         初始化特殊元素解析器
+        
+        定义各种特殊元素的正则表达式模式
         """
         # 数学公式正则表达式
         self.math_patterns = {
@@ -19,7 +40,7 @@ class SpecialElementParser:
         self.chemistry_patterns = {
             'smiles': r'[A-Za-z0-9@\+\-\(\)\[\]\\/=]{3,}',  # SMILES格式
             'inchi': r'InChI=1S\/.*?\/c.*?\/h.*',  # InChI格式
-            'chemical_formula': r'[A-Z][a-z]?[0-9]*([A-Z][a-z]?[0-9]*)*'  # 化学分子式
+            'chemical_formula': r'[A-Z][a-z]?[0-9]*([A-Z][a-z]?[0-9]*)+'  # 化学分子式
         }
         
         # 流程图模式

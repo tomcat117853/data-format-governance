@@ -1,3 +1,13 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+OCR处理器模块
+
+负责处理图像文件的OCR（光学字符识别），
+支持多引擎集成（PaddleOCR、Tesseract），
+支持多语言混合处理。
+"""
+
 import cv2
 import numpy as np
 from PIL import Image
@@ -15,22 +25,38 @@ except ImportError:
     print("Tesseract not installed, will use fallback OCR")
 
 class OCRProcessor:
+    """
+    OCR处理器类
+    
+    负责图像文件的OCR处理，包括：
+    1. 多OCR引擎集成（PaddleOCR、Tesseract）
+    2. 多语言支持
+    3. 批量处理
+    4. 从字节数据处理图像
+    """
+    
     def __init__(self):
         """
         初始化OCR处理器，支持多引擎
+        
+        尝试初始化PaddleOCR和Tesseract，
+        为后续的OCR处理做准备
         """
-        self.ocr_engines = {}
-        self._init_engines()
+        self.ocr_engines = {}  # 存储可用的OCR引擎
+        self._init_engines()  # 初始化OCR引擎
 
     def _init_engines(self):
         """
         初始化OCR引擎
+        
+        尝试初始化PaddleOCR和Tesseract，
+        如果初始化失败，会记录错误但不会中断程序
         """
         # 尝试初始化PaddleOCR
         try:
             self.ocr_engines['paddle'] = PaddleOCR(
-                use_angle_cls=True,
-                lang='ch'
+                use_angle_cls=True,  # 使用角度分类器
+                lang='ch'  # 默认为中文
             )
             print("PaddleOCR initialized successfully")
         except Exception as e:
@@ -51,12 +77,16 @@ class OCRProcessor:
         """
         处理图像文件，使用多引擎进行OCR
         
+        尝试使用可用的OCR引擎处理图像，
+        如果所有引擎都失败，使用备用方法
+        
         Args:
             image_path: 图像文件路径
             
         Returns:
             提取的文本
         """
+        # 检查文件是否存在
         if not os.path.exists(image_path):
             raise FileNotFoundError(f"图像文件不存在: {image_path}")
 
@@ -68,6 +98,7 @@ class OCRProcessor:
                 elif engine_name == 'tesseract':
                     return self._process_with_tesseract(image_path)
             except Exception as e:
+                # 引擎处理失败，尝试下一个
                 print(f"{engine_name} OCR failed: {e}")
                 continue
 
@@ -88,15 +119,16 @@ class OCRProcessor:
             raise Exception("PaddleOCR not initialized")
 
         ocr = self.ocr_engines['paddle']
-        result = ocr.ocr(image_path, cls=True)
+        result = ocr.ocr(image_path, cls=True)  # 执行OCR，使用角度分类
         
         text = []
         for line in result:
             if line:
                 for word_info in line:
                     if len(word_info) >= 2:
-                        text.append(word_info[1][0])
+                        text.append(word_info[1][0])  # 提取文本内容
         
+        # 合并提取的文本
         return ' '.join(text)
 
     def _process_with_tesseract(self, image_path):
@@ -112,13 +144,15 @@ class OCRProcessor:
         if 'tesseract' not in self.ocr_engines:
             raise Exception("Tesseract not initialized")
 
-        image = Image.open(image_path)
-        text = pytesseract.image_to_string(image, lang='chi_sim+eng')
+        image = Image.open(image_path)  # 打开图像
+        text = pytesseract.image_to_string(image, lang='chi_sim+eng')  # 执行OCR，支持中英文
         return text
 
     def _process_with_fallback(self, image_path):
         """
         备用OCR方法
+        
+        当所有OCR引擎都失败时使用
         
         Args:
             image_path: 图像文件路径
@@ -157,6 +191,7 @@ class OCRProcessor:
             
             return text
         except Exception as e:
+            # 处理错误
             print(f"处理图像字节数据时出错: {e}")
             return ""
 
@@ -175,6 +210,7 @@ class OCRProcessor:
             # 暂时返回占位符
             return "[PDF页面OCR结果]"
         except Exception as e:
+            # 处理错误
             print(f"处理PDF页面时出错: {e}")
             return ""
 
@@ -221,6 +257,7 @@ class OCRProcessor:
                 text = self.process_image(image_path)
                 results.append(text)
             except Exception as e:
+                # 处理单张图像错误，继续处理其他图像
                 print(f"处理 {image_path} 时出错: {e}")
                 results.append("")
         return results

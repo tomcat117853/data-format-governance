@@ -5,12 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>数据格式治理系统</title>
     <style>
+        /* 全局样式重置 */
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
         }
 
+        /* 页面主体样式 */
         body {
             font-family: 'Microsoft YaHei', Arial, sans-serif;
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
@@ -18,6 +20,7 @@
             padding: 20px;
         }
 
+        /* 容器样式 */
         .container {
             max-width: 1200px;
             margin: 0 auto;
@@ -27,6 +30,7 @@
             overflow: hidden;
         }
 
+        /* 头部样式 */
         .header {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             color: white;
@@ -44,14 +48,17 @@
             opacity: 0.9;
         }
 
+        /* 内容区域样式 */
         .content {
             padding: 30px;
         }
 
+        /* 章节样式 */
         .section {
             margin-bottom: 30px;
         }
 
+        /* 章节标题样式 */
         .section-title {
             font-size: 1.5em;
             color: #333;
@@ -60,6 +67,7 @@
             border-bottom: 3px solid #667eea;
         }
 
+        /* 输入组样式 */
         .input-group {
             margin-bottom: 20px;
         }
@@ -71,6 +79,7 @@
             margin-bottom: 8px;
         }
 
+        /* 文件输入样式 */
         .input-group input[type="file"] {
             width: 100%;
             padding: 15px;
@@ -87,6 +96,7 @@
             border-color: #764ba2;
         }
 
+        /* 文本区域样式 */
         .input-group textarea {
             width: 100%;
             min-height: 200px;
@@ -104,6 +114,7 @@
             box-shadow: 0 0 10px rgba(102, 126, 234, 0.3);
         }
 
+        /* 测试文件卡片容器 */
         .test-files {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
@@ -111,6 +122,7 @@
             margin-top: 15px;
         }
 
+        /* 测试文件卡片样式 */
         .test-file-card {
             background: #f8f9ff;
             border: 2px solid #e0e4ff;
@@ -141,6 +153,7 @@
             font-size: 0.9em;
         }
 
+        /* 按钮样式 */
         .btn {
             display: inline-block;
             padding: 15px 40px;
@@ -164,6 +177,7 @@
             transform: translateY(0);
         }
 
+        /* 次要按钮样式 */
         .btn-secondary {
             background: #6c757d;
         }
@@ -173,6 +187,7 @@
             box-shadow: 0 10px 20px rgba(108, 117, 125, 0.4);
         }
 
+        /* 结果区域样式 */
         .result-section {
             margin-top: 30px;
             padding: 20px;
@@ -185,6 +200,7 @@
             display: block;
         }
 
+        /* 结果头部样式 */
         .result-header {
             display: flex;
             justify-content: space-between;
@@ -192,6 +208,7 @@
             margin-bottom: 15px;
         }
 
+        /* 结果内容样式 */
         .result-content {
             background: white;
             border-radius: 10px;
@@ -205,6 +222,7 @@
             border: 1px solid #ddd;
         }
 
+        /* 状态提示样式 */
         .status {
             padding: 15px;
             border-radius: 10px;
@@ -216,24 +234,28 @@
             display: block;
         }
 
+        /* 加载状态样式 */
         .status.loading {
             background: #fff3cd;
             border: 2px solid #ffc107;
             color: #856404;
         }
 
+        /* 成功状态样式 */
         .status.success {
             background: #d4edda;
             border: 2px solid #28a745;
             color: #155724;
         }
 
+        /* 错误状态样式 */
         .status.error {
             background: #f8d7da;
             border: 2px solid #dc3545;
             color: #721c24;
         }
 
+        /* 标签页样式 */
         .tabs {
             display: flex;
             margin-bottom: 15px;
@@ -257,6 +279,7 @@
             border-bottom-color: #667eea;
         }
 
+        /* 标签内容样式 */
         .tab-content {
             display: none;
         }
@@ -265,6 +288,7 @@
             display: block;
         }
 
+        /* 信息提示样式 */
         .alert-info {
             background: #d1ecf1;
             border: 1px solid #bee5eb;
@@ -282,6 +306,7 @@
             margin-left: 20px;
         }
 
+        /* 加载动画样式 */
         .loading-spinner {
             display: inline-block;
             width: 20px;
@@ -293,10 +318,12 @@
             margin-right: 10px;
         }
 
+        /* 旋转动画 */
         @keyframes spin {
             to { transform: rotate(360deg); }
         }
 
+        /* 页脚样式 */
         .footer {
             background: #f8f9fa;
             padding: 20px;
@@ -304,6 +331,7 @@
             color: #666;
         }
 
+        /* 上传区域样式 */
         .upload-section {
             margin-top: 20px;
             padding: 20px;
@@ -322,10 +350,12 @@
             margin-bottom: 15px;
         }
 
+        /* 文件上传输入样式 */
         #fileUpload {
             margin: 10px 0;
         }
 
+        /* 上传状态样式 */
         #uploadStatus {
             margin-top: 10px;
             font-size: 0.9em;
@@ -335,12 +365,15 @@
 </head>
 <body>
     <div class="container">
+        <!-- 头部区域 -->
         <div class="header">
             <h1>📊 数据格式治理系统</h1>
             <p>多阶段流水线架构 - 简单易用的Web界面</p>
         </div>
 
+        <!-- 内容区域 -->
         <div class="content">
+            <!-- 使用说明 -->
             <div class="alert-info">
                 <h4>💡 使用说明</h4>
                 <ul>
@@ -351,10 +384,12 @@
                 </ul>
             </div>
 
+            <!-- 状态提示区域 -->
             <div class="status" id="status">
                 <span id="statusText"></span>
             </div>
 
+            <!-- 测试文件选择区域 -->
             <div class="section">
                 <h2 class="section-title">📁 选择测试文件</h2>
                 <div class="test-files">
@@ -378,6 +413,7 @@
                 <p style="margin-top: 10px; color: #888; font-size: 0.9em;">* 点击卡片选择预设测试文件</p>
             </div>
 
+            <!-- 文件上传区域 -->
             <div class="section">
                 <h2 class="section-title">📤 上传本地文件</h2>
                 <div class="upload-section">
@@ -388,6 +424,7 @@
                 </div>
             </div>
 
+            <!-- 自定义输入区域 -->
             <div class="section">
                 <h2 class="section-title">✏️ 或输入自定义内容</h2>
                 <div class="input-group">
@@ -396,50 +433,65 @@
                 </div>
             </div>
 
+            <!-- 操作按钮区域 -->
             <div style="text-align: center; margin-top: 30px;">
                 <button class="btn" onclick="submitText()">🚀 提交处理</button>
                 <button class="btn btn-secondary" onclick="clearAll()">🗑️ 清空</button>
             </div>
 
+            <!-- 结果显示区域 -->
             <div class="result-section" id="resultSection">
                 <div class="result-header">
                     <h2 class="section-title" style="margin: 0; border: none;">📋 处理结果</h2>
                     <button class="btn" style="padding: 10px 20px; font-size: 1em;" onclick="copyResult()">📋 复制结果</button>
                 </div>
+                <!-- 标签页 -->
                 <div class="tabs">
                     <div class="tab active" onclick="switchTab('output')">处理后数据</div>
                     <div class="tab" onclick="switchTab('pii')">PII检测</div>
                     <div class="tab" onclick="switchTab('quality')">质量分析</div>
                 </div>
+                <!-- 处理后数据标签内容 -->
                 <div class="tab-content active" id="tab-output">
                     <div class="result-content" id="resultContent"></div>
                 </div>
+                <!-- PII检测标签内容 -->
                 <div class="tab-content" id="tab-pii">
                     <div class="result-content" id="piiContent"></div>
                 </div>
+                <!-- 质量分析标签内容 -->
                 <div class="tab-content" id="tab-quality">
                     <div class="result-content" id="qualityContent"></div>
                 </div>
             </div>
         </div>
 
+        <!-- 页脚 -->
         <div class="footer">
             <p>数据格式治理系统 v0.1.0 | 基于多阶段流水线架构</p>
         </div>
     </div>
 
     <script>
-        let selectedFile = null;
-        let currentResult = null;
-        let uploadedFile = null;
+        // 全局变量
+        let selectedFile = null;  // 选中的测试文件
+        let currentResult = null;  // 当前处理结果
+        let uploadedFile = null;   // 上传的文件
 
+        /**
+         * 选择测试文件
+         * @param {string} type - 文件类型
+         */
         function selectFile(type) {
             selectedFile = type;
+            // 移除所有卡片的选中状态
             document.querySelectorAll('.test-file-card').forEach(card => {
                 card.classList.remove('selected');
             });
+            // 添加当前卡片的选中状态
             event.currentTarget.classList.add('selected');
 
+            // 测试文件映射
             const fileNames = {
                 'conversation': 'test_conversation.txt',
                 'complex': 'test_complex.txt',
@@ -447,33 +499,47 @@
                 'sample': 'sample.txt'
             };
 
+            // 显示加载提示
             document.getElementById('customText').value = `正在加载: ${fileNames[type]}...`;
 
+            // 加载测试文件内容
             fetch(`/load_test_file?filename=${fileNames[type]}`)
                 .then(response => response.json())
                 .then(data => {
+                    // 显示文件内容
                     document.getElementById('customText').value = data.content;
-                    uploadedFile = null;
+                    uploadedFile = null;  // 清除上传文件
                 })
                 .catch(error => {
                     document.getElementById('customText').value = '加载失败，请手动输入内容';
                 });
         }
 
+        /**
+         * 处理文件上传
+         */
         function handleFileUpload() {
             const fileInput = document.getElementById('fileUpload');
             const file = fileInput.files[0];
             if (file) {
+                // 显示上传状态
                 document.getElementById('uploadStatus').textContent = `已选择文件: ${file.name}`;
                 uploadedFile = file;
-                selectedFile = null;
+                selectedFile = null;  // 清除选中的测试文件
+                
+                // 移除所有测试文件卡片的选中状态
                 document.querySelectorAll('.test-file-card').forEach(card => {
                     card.classList.remove('selected');
                 });
+                
+                // 显示文件信息
                 document.getElementById('customText').value = `已上传文件: ${file.name}\n文件大小: ${(file.size / 1024).toFixed(2)} KB`;
             }
         }
 
+        /**
+         * 提交处理
+         */
         function submitText() {
             if (uploadedFile) {
                 // 处理上传的文件
@@ -484,6 +550,9 @@
             }
         }
 
+        /**
+         * 上传并处理文件
+         */
         function uploadAndProcessFile() {
             const file = uploadedFile;
             if (!file) {
@@ -491,11 +560,14 @@
                 return;
             }
 
+            // 显示加载状态
             showStatus('正在上传和处理文件，请稍候...', 'loading');
 
+            // 创建表单数据
             const formData = new FormData();
             formData.append('file', file);
 
+            // 发送文件处理请求
             fetch('/process_file', {
                 method: 'POST',
                 body: formData
@@ -504,7 +576,7 @@
             .then(data => {
                 if (data.success) {
                     currentResult = data;
-                    displayResult(data);
+                    displayResult(data);  // 显示处理结果
                     showStatus('文件处理成功！', 'success');
                 } else {
                     showStatus('处理失败: ' + data.error, 'error');
@@ -515,6 +587,9 @@
             });
         }
 
+        /**
+         * 处理文本内容
+         */
         function processText() {
             const text = document.getElementById('customText').value.trim();
 
@@ -523,8 +598,10 @@
                 return;
             }
 
+            // 显示加载状态
             showStatus('正在处理，请稍候...', 'loading');
 
+            // 发送文本处理请求
             fetch('/process', {
                 method: 'POST',
                 headers: {
@@ -536,7 +613,7 @@
             .then(data => {
                 if (data.success) {
                     currentResult = data;
-                    displayResult(data);
+                    displayResult(data);  // 显示处理结果
                     showStatus('处理成功！', 'success');
                 } else {
                     showStatus('处理失败: ' + data.error, 'error');
@@ -547,32 +624,52 @@
             });
         }
 
+        /**
+         * 显示处理结果
+         * @param {Object} data - 处理结果数据
+         */
         function displayResult(data) {
+            // 显示结果区域
             document.getElementById('resultSection').classList.add('show');
 
+            // 显示处理后的数据
             const formattedJson = JSON.stringify(data.result, null, 2);
             document.getElementById('resultContent').textContent = formattedJson;
 
+            // 显示PII检测结果
             if (data.pii_detected && Object.keys(data.pii_detected).length > 0) {
                 document.getElementById('piiContent').textContent = JSON.stringify(data.pii_detected, null, 2);
             } else {
                 document.getElementById('piiContent').textContent = '未检测到PII信息 ✓';
             }
 
+            // 显示质量分析结果
             const qualityInfo = data.quality_info || {};
             document.getElementById('qualityContent').textContent = JSON.stringify(qualityInfo, null, 2);
 
+            // 切换到输出标签
             switchTab('output');
         }
 
+        /**
+         * 切换标签页
+         * @param {string} tabName - 标签名称
+         */
         function switchTab(tabName) {
+            // 移除所有标签的激活状态
             document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            // 移除所有标签内容的激活状态
             document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
 
+            // 添加当前标签的激活状态
             document.querySelector(`.tab[onclick="switchTab('${tabName}')"]`).classList.add('active');
+            // 添加当前标签内容的激活状态
             document.getElementById(`tab-${tabName}`).classList.add('active');
         }
 
+        /**
+         * 复制结果到剪贴板
+         */
         function copyResult() {
             if (currentResult) {
                 const text = JSON.stringify(currentResult.result, null, 2);
@@ -584,6 +681,9 @@
             }
         }
 
+        /**
+         * 清空所有内容
+         */
         function clearAll() {
             document.getElementById('customText').value = '';
             document.getElementById('resultSection').classList.remove('show');
@@ -596,12 +696,19 @@
             hideStatus();
         }
 
+        /**
+         * 显示状态提示
+         * @param {string} message - 提示消息
+         * @param {string} type - 提示类型 (loading, success, error)
+         */
         function showStatus(message, type) {
             const status = document.getElementById('status');
             const statusText = document.getElementById('statusText');
 
+            // 设置状态类型和显示
             status.className = 'status show ' + type;
 
+            // 显示消息和加载动画
             if (type === 'loading') {
                 statusText.innerHTML = '<span class="loading-spinner"></span>' + message;
             } else {
@@ -609,6 +716,9 @@
             }
         }
 
+        /**
+         * 隐藏状态提示
+         */
         function hideStatus() {
             document.getElementById('status').classList.remove('show');
         }

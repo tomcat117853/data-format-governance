@@ -1,10 +1,36 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+文本处理器模块
+
+负责文本的清洗、重组和分析，
+支持多语言处理、代码块识别和特殊元素解析。
+"""
+
 import re
 from .code_block_recognizer import CodeBlockRecognizer
 from .multilang_processor import MultilangProcessor
 from .special_element_parser import SpecialElementParser
 
 class TextProcessor:
+    """
+    文本处理器类
+    
+    负责文本的处理，包括：
+    1. 文本清洗和标准化
+    2. 多语言检测和处理
+    3. 代码块识别和格式化
+    4. 特殊元素（数学公式、化学结构等）解析
+    5. 段落重组
+    6. 表格恢复
+    """
+    
     def __init__(self):
+        """
+        初始化文本处理器
+        
+        尝试加载spacy模型，初始化各个处理器
+        """
         try:
             import spacy
             self.nlp = spacy.load('zh_core_web_sm')
@@ -12,16 +38,28 @@ class TextProcessor:
         except Exception:
             self.use_spacy = False
         
-        self.code_recognizer = CodeBlockRecognizer()
-        self.multilang_processor = MultilangProcessor()
-        self.special_element_parser = SpecialElementParser()
+        # 初始化各个处理器
+        self.code_recognizer = CodeBlockRecognizer()  # 代码块识别器
+        self.multilang_processor = MultilangProcessor()  # 多语言处理器
+        self.special_element_parser = SpecialElementParser()  # 特殊元素解析器
     
     def clean_text(self, text):
+        """
+        清洗文本
+        
+        Args:
+            text: 输入文本
+            
+        Returns:
+            清洗后的文本
+        """
         # 使用多语言处理器进行标准化
         text = self.multilang_processor.normalize_text(text)
-        # 额外的清理
+        # 额外的清理：替换多个空格为单个空格
         text = re.sub(r'[ \t]+', ' ', text)
+        # 替换多个换行符为单个换行符
         text = re.sub(r'\s*[\r\n]+\s*', '\n', text)
+        # 去除首尾空白
         return text.strip()
     
     def detect_language(self, text):
@@ -122,6 +160,18 @@ class TextProcessor:
         return self.special_element_parser.analyze_special_elements(text)
     
     def reorganize_paragraphs(self, text):
+        """
+        重组段落
+        
+        将文本按句子分割，每3个句子组成一个段落
+        
+        Args:
+            text: 输入文本
+            
+        Returns:
+            重组后的文本
+        """
+        # 按句号、感叹号、问号等分割句子
         sentences = re.split(r'[。！？.!?]', text)
         paragraphs = []
         current_paragraph = []
@@ -130,16 +180,28 @@ class TextProcessor:
             sentence = sentence.strip()
             if sentence:
                 current_paragraph.append(sentence)
+                # 每3个句子组成一个段落
                 if len(current_paragraph) >= 3:
                     paragraphs.append('。'.join(current_paragraph) + '。')
                     current_paragraph = []
         
+        # 处理剩余的句子
         if current_paragraph:
             paragraphs.append('。'.join(current_paragraph) + '。')
         
+        # 用空行分隔段落
         return '\n\n'.join(paragraphs)
     
     def identify_code_blocks(self, text):
+        """
+        识别代码块
+        
+        Args:
+            text: 输入文本
+            
+        Returns:
+            代码块列表
+        """
         return self.code_recognizer.recognize_code_blocks(text)
     
     def detect_code_blocks(self, text):
@@ -152,6 +214,7 @@ class TextProcessor:
         Returns:
             包含格式化代码块的文本
         """
+        # 识别代码块
         code_blocks = self.code_recognizer.recognize_code_blocks(text)
         
         # 按行号倒序处理，避免影响后续行号
@@ -193,6 +256,16 @@ class TextProcessor:
         return self.code_recognizer.insert_code_blocks(text, code_blocks)
     
     def restore_tables(self, text):
+        """
+        恢复表格
+        
+        Args:
+            text: 输入文本
+            
+        Returns:
+            表格列表
+        """
+        # 匹配表格行
         table_pattern = re.compile(r'\|.*?\|', re.MULTILINE)
         table_lines = table_pattern.findall(text)
         tables = []
@@ -206,6 +279,7 @@ class TextProcessor:
                     tables.append('\n'.join(current_table))
                     current_table = []
         
+        # 处理剩余的表格行
         if current_table:
             tables.append('\n'.join(current_table))
         
