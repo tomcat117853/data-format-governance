@@ -9,65 +9,107 @@ Ray处理器模块
 
 import ray
 import os
-import time
-from typing import List, Dict, Any
+import json
+import logging
+from typing import List, Dict, Any, Callable
 from .checkpoint_manager import CheckpointManager
 
-@ray.remote
-def process_file(file_path: str):
+logger = logging.getLogger(__name__)
+
+
+@ray.remote(num_cpus=1)
+class GenericProcessingWorker:
     """
-    远程处理单个文件
+    Ray Actor 模式的通用处理工作器
     
-    Args:
-        file_path: 文件路径
+    使用Actor模式共享处理器实例，避免重复初始化。
+    """
+    
+    def __init__(self, pipeline: Callable = None):
+        """
+        初始化工作器
         
-    Returns:
-        处理后的结果
+        Args:
+            pipeline: 自定义处理函数
+        """
+        self.pipeline = pipeline
+    
+    def process_item(self, item):
+        """
+        处理单个项目
+        
+        Args:
+            item: 待处理的项目
+            
+        Returns:
+            处理后的结果
+        """
+        if self.pipeline:
+            return self.pipeline(item)
+        return item
+
+
+@ray.remote(num_cpus=1)
+class DataGovernanceWorker:
     """
-    from format_parser.ocr_processor import OCRProcessor
-    from format_parser.pdf_processor import PDFProcessor
-    from semantic_cleaner.text_processor import TextProcessor
-    from standardizer.schema_validator import SchemaValidator
-    from standardizer.quality_checker import QualityChecker
+    Ray Actor 模式的数据治理工作器
     
-    # 初始化处理器
-    ocr_processor = OCRProcessor()
-    pdf_processor = PDFProcessor()
-    text_processor = TextProcessor()
-    schema_validator = SchemaValidator()
-    quality_checker = QualityChecker()
+    使用Actor模式共享处理器实例，避免重复初始化。
+    """
     
-    # 根据文件类型选择处理方式
-    ext = os.path.splitext(file_path)[1].lower()
+    def __init__(self):
+        """初始化工作器，创建共享的处理器实例"""
+        try:
+            from format_parser.file_reader import FileReader
+            from semantic_cleaner.text_processor import TextProcessor
+            from standardizer.schema_validator import SchemaValidator
+            from standardizer.quality_checker import QualityChecker
+            
+            self.file_reader = FileReader()
+            self.text_processor = TextProcessor()
+            self.schema_validator = SchemaValidator()
+            self.quality_checker = QualityChecker()
+            self.initialized = True
+        except Exception as e:
+            logger.error(f"Failed to initialize DataGovernanceWorker: {str(e)}")
+            self.initialized = False
     
-    if ext in ['.pdf']:
-        text = pdf_processor.process_pdf(file_path)
-    elif ext in ['.jpg', '.jpeg', '.png']:
-        text = ocr_processor.process_image(file_path)
-    else:
-        with open(file_path, 'r', encoding='utf-8') as f:
-            text = f.read()
-    
-    # 文本处理和标准化
-    cleaned_text = text_processor.clean_text(text)
-    reorganized_text = text_processor.reorganize_paragraphs(cleaned_text)
-    
-    # 构建数据结构
-    data = {
-        'instruction': 'Process the following text',
-        'input': '',
-        'output': reorganized_text
-    }
-    
-    # 格式转换和质量检查
-    validated_data = schema_validator.convert_to_format(data, 'alpaca')
-    quality_check = quality_checker.detect_pii(reorganized_text)
-    
-    # 检查PII信息
-    if quality_check:
-        print(f"PII detected in {file_path}: {quality_check}")
-    
-    return validated_data
+    def process_file(self, file_path: str) -> Dict[str, Any]:
+        """
+        处理单个文件
+        
+        Args:
+            file_path: 文件路径
+            
+        Returns:
+            处理后的结果
+        """
+        if not self.initialized:
+            raise RuntimeError("Worker not properly initialized")
+        
+        try:
+            text = self.file_reader.read_file(file_path)
+            cleaned_text = self.text_processor.clean_text(text)
+            reorganized_text = self.text_processor.reorganize_paragraphs(cleaned_text)
+            
+            data = {
+                'instruction': 'Process the following text',
+                'input': '',
+                'output': reorganized_text
+            }
+            
+            validated_data = self.schema_validator.convert_to_format(data, 'alpaca')
+            quality_check = self.quality_checker.detect_pii(reorganized_text)
+            
+            if quality_check:
+                logger.warning(f"PII detected in {file_path}: {quality_check}")
+            
+            return validated_data
+            
+        except Exception as e:
+            logger.error(f"Error processing {file_path}: {str(e)}")
+            raise
+
 
 class RayProcessor:
     """
@@ -87,93 +129,124 @@ class RayProcessor:
         Args:
             num_workers: 并行工作器数量
         """
-        ray.init(ignore_reinit_error=True)  # 初始化Ray
-        self.num_workers = num_workers  # 并行工作器数量
-        self.checkpoint_manager = CheckpointManager()  # 检查点管理器
+        ray.init(ignore_reinit_error=True, logging_level=logging.WARN)
+        self.num_workers = num_workers
+        self.checkpoint_manager = CheckpointManager()
+        self.workers = []
+        self.generic_workers = []
     
-    def process_batch(self, files: List[str]) -> List[Dict[str, Any]]:
+    def _create_data_workers(self):
+        """创建数据治理工作器"""
+        if not self.workers:
+            self.workers = [DataGovernanceWorker.remote() for _ in range(self.num_workers)]
+        return self.workers
+    
+    def _create_generic_workers(self, pipeline: Callable):
+        """创建通用工作器"""
+        if not self.generic_workers:
+            self.generic_workers = [GenericProcessingWorker.remote(pipeline) for _ in range(self.num_workers)]
+        return self.generic_workers
+    
+    def process_batch(self, items: List, pipeline: Callable = None) -> List[Any]:
         """
-        批量处理文件
+        批量处理项目
         
         Args:
-            files: 文件路径列表
+            items: 项目列表
+            pipeline: 自定义处理函数（可选）
             
         Returns:
             处理结果列表
         """
-        # 提交远程任务
-        futures = [process_file.remote(file) for file in files]
-        # 获取结果
-        results = ray.get(futures)
-        return results
+        if pipeline:
+            workers = self._create_generic_workers(pipeline)
+            results = []
+            for i, item in enumerate(items):
+                worker = workers[i % self.num_workers]
+                results.append(worker.process_item.remote(item))
+            return ray.get(results)
+        else:
+            workers = self._create_data_workers()
+            results = []
+            for i, item in enumerate(items):
+                worker = workers[i % self.num_workers]
+                results.append(worker.process_file.remote(item))
+            return ray.get(results)
     
-    def process_directory(self, input_dir: str, output_dir: str, task_id=None):
+    def process_directory(self, input_dir: str, output_dir: str, pipeline: Callable = None, task_id=None):
         """
         处理目录中的文件
         
         Args:
             input_dir: 输入目录
             output_dir: 输出目录
+            pipeline: 自定义处理函数（可选）
             task_id: 任务ID（用于断点续传）
             
         Returns:
             处理结果
         """
-        # 确保输出目录存在
         if not os.path.exists(output_dir):
             os.makedirs(output_dir)
         
-        # 获取目录中的文件
-        files = [os.path.join(input_dir, f) for f in os.listdir(input_dir) if os.path.isfile(os.path.join(input_dir, f))]
+        files = [os.path.join(input_dir, f) for f in os.listdir(input_dir) 
+                 if os.path.isfile(os.path.join(input_dir, f))]
         
-        # 处理断点续传
         if task_id:
             task = self.checkpoint_manager.get_task(task_id)
             if task:
                 if task['status'] == 'completed':
                     return {'success': True, 'message': '任务已完成'}
                 elif task['status'] in ['running', 'resumed', 'retrying']:
-                    # 从检查点恢复
                     remaining_files = self.checkpoint_manager.resume_from_checkpoint(task_id)
                     if not remaining_files:
                         return {'success': True, 'message': '所有文件已处理完成'}
                     files = remaining_files
                     self.checkpoint_manager.start_task(task_id)
             else:
-                # 创建新任务
                 task_id = self.checkpoint_manager.create_task('process_directory', files, output_dir)
                 self.checkpoint_manager.start_task(task_id)
         else:
-            # 创建新任务
             task_id = self.checkpoint_manager.create_task('process_directory', files, output_dir)
             self.checkpoint_manager.start_task(task_id)
         
         try:
             total_files = len(files)
             results = []
-            
-            # 批量处理文件
             batch_size = min(self.num_workers, total_files)
+            
             for i in range(0, total_files, batch_size):
                 batch = files[i:i+batch_size]
-                batch_results = self.process_batch(batch)
+                
+                if pipeline:
+                    batch_results = []
+                    for file_path in batch:
+                        with open(file_path, 'r', encoding='utf-8') as f:
+                            content = f.read()
+                        result = pipeline(content)
+                        batch_results.append(result)
+                else:
+                    batch_results = self.process_batch(batch)
+                
                 results.extend(batch_results)
                 
-                # 更新进度
                 progress = (i + len(batch)) / total_files * 100
                 for j, file_path in enumerate(batch):
                     try:
-                        # 保存结果
                         file_name = os.path.basename(file_path)
-                        output_path = os.path.join(output_dir, f"{os.path.splitext(file_name)[0]}.json")
-                        with open(output_path, 'w', encoding='utf-8') as f:
-                            import json
-                            json.dump(batch_results[j], f, ensure_ascii=False, indent=2)
+                        output_ext = '.txt' if pipeline else '.json'
+                        output_path = os.path.join(output_dir, f"{os.path.splitext(file_name)[0]}{output_ext}")
+                        if pipeline:
+                            with open(output_path, 'w', encoding='utf-8') as f:
+                                f.write(batch_results[j])
+                        else:
+                            with open(output_path, 'w', encoding='utf-8') as f:
+                                json.dump(batch_results[j], f, ensure_ascii=False, indent=2)
                         self.checkpoint_manager.update_progress(task_id, progress, file_path)
                     except Exception as e:
+                        logger.error(f"Failed to save {file_path}: {str(e)}")
                         self.checkpoint_manager.mark_file_failed(task_id, file_path, str(e))
             
-            # 完成任务
             self.checkpoint_manager.complete_task(task_id)
             
             return {
@@ -184,6 +257,7 @@ class RayProcessor:
                 'error_count': 0
             }
         except Exception as e:
+            logger.error(f"Error processing directory {input_dir}: {str(e)}")
             if task_id:
                 self.checkpoint_manager.fail_task(task_id, str(e))
             return {'success': False, 'error': str(e)}
@@ -198,12 +272,10 @@ class RayProcessor:
         Returns:
             处理结果
         """
-        # 获取失败的文件
         failed_files = self.checkpoint_manager.retry_failed_files(task_id)
         if not failed_files:
             return {'success': False, 'error': '没有失败的文件需要重试'}
         
-        # 获取任务信息
         task = self.checkpoint_manager.get_task(task_id)
         if not task:
             return {'success': False, 'error': '任务不存在'}
@@ -211,21 +283,18 @@ class RayProcessor:
         output_dir = task['output_dir']
         
         try:
-            # 处理失败的文件
             results = self.process_batch(failed_files)
             
             for i, file_path in enumerate(failed_files):
                 try:
-                    # 保存结果
                     file_name = os.path.basename(file_path)
                     output_path = os.path.join(output_dir, f"{os.path.splitext(file_name)[0]}.json")
                     with open(output_path, 'w', encoding='utf-8') as f:
-                        import json
                         json.dump(results[i], f, ensure_ascii=False, indent=2)
                 except Exception as e:
+                    logger.error(f"Failed to save {file_path}: {str(e)}")
                     self.checkpoint_manager.mark_file_failed(task_id, file_path, str(e))
             
-            # 完成任务
             self.checkpoint_manager.complete_task(task_id)
             
             return {
@@ -236,6 +305,7 @@ class RayProcessor:
                 'error_count': 0
             }
         except Exception as e:
+            logger.error(f"Error retrying failed files for task {task_id}: {str(e)}")
             self.checkpoint_manager.fail_task(task_id, str(e))
             return {'success': False, 'error': str(e)}
     
@@ -256,6 +326,14 @@ class RayProcessor:
     
     def shutdown(self):
         """
-        关闭Ray
+        关闭Ray和工作器
         """
+        if self.workers:
+            for worker in self.workers:
+                ray.kill(worker)
+            self.workers = []
+        if self.generic_workers:
+            for worker in self.generic_workers:
+                ray.kill(worker)
+            self.generic_workers = []
         ray.shutdown()

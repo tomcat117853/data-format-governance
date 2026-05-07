@@ -78,10 +78,14 @@ class MultilangProcessor:
         text = self.fullwidth_to_halfwidth(text)
         # 统一换行符
         text = text.replace('\r\n', '\n').replace('\r', '\n')
-        # 移除多余空白
+        # 移除多余空白（保留换行符）
         import re
-        text = re.sub(r'\s+', ' ', text)
-        return text.strip()
+        # 处理行内多余空格，保留换行
+        lines = text.split('\n')
+        lines = [re.sub(r'[ \t]+', ' ', line).strip() for line in lines]
+        # 移除空行
+        lines = [line for line in lines if line]
+        return '\n'.join(lines)
 
     def fullwidth_to_halfwidth(self, text: str) -> str:
         """
